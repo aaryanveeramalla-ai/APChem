@@ -1,0 +1,158 @@
+import React, { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+
+export default function App() {
+  const [active, setActive] = useState("Intro");
+
+  return (
+    <div className="p-6 bg-gradient-to-br from-sky-100 via-indigo-100 to-purple-200 min-h-screen">
+      <h1 className="text-4xl font-bold text-center mb-6">🧪 AP Chem Unit 8 Interactive Survival Guide</h1>
+
+      <Nav setActive={setActive} />
+
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+        {active === "Intro" && <Intro />}
+        {active === "Concepts" && <Concepts />}
+        {active === "Calculator" && <Calculator />}
+        {active === "Quiz" && <Quiz />}
+        {active === "FRQ" && <FRQ />}
+        {active === "Answers" && <Answers />}
+      </motion.div>
+    </div>
+  );
+}
+
+function Nav({ setActive }) {
+  const tabs = ["Intro","Concepts","Calculator","Quiz","FRQ","Answers"];
+  return (
+    <div className="flex flex-wrap justify-center gap-2 mb-6">
+      {tabs.map(tab => (
+        <Button key={tab} className="rounded-2xl" onClick={() => setActive(tab)}>
+          {tab}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function Intro() {
+  return (
+    <Card className="shadow-xl">
+      <CardContent>
+        <h2 className="text-2xl font-semibold">Beginner Friendly 🚀</h2>
+        <p>This site teaches acids & bases from ZERO knowledge. Includes concepts, simulations, quiz & FRQs.</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Concepts() {
+  return (
+    <Card className="shadow-xl">
+      <CardContent>
+        <h2 className="text-2xl font-semibold">Key Ideas Simplified</h2>
+        <ul className="list-disc ml-6">
+          <li>Acid = gives H⁺</li>
+          <li>Base = makes OH⁻</li>
+          <li>Strong = fully breaks</li>
+          <li>Weak = partial</li>
+          <li>Buffers resist pH change</li>
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Calculator() {
+  const [h, setH] = useState("");
+  const [result, setResult] = useState(null);
+
+  const calc = () => {
+    const value = parseFloat(h);
+    if (value > 0) {
+      const pH = -Math.log10(value);
+      setResult(pH.toFixed(2));
+    }
+  };
+
+  return (
+    <Card className="shadow-xl">
+      <CardContent>
+        <h2 className="text-2xl font-semibold">🧮 pH Calculator</h2>
+        <input
+          className="border p-2 rounded mt-2"
+          placeholder="Enter [H+]"
+          value={h}
+          onChange={(e) => setH(e.target.value)}
+        />
+        <div className="mt-2">
+          <Button onClick={calc}>Calculate</Button>
+        </div>
+        {result && <p className="mt-2">pH = {result}</p>}
+      </CardContent>
+    </Card>
+  );
+}
+
+function Quiz() {
+  const questions = [
+    { q: "pH of water?", options: ["7","1","14","0"], ans: 0 },
+    { q: "Strong acid?", options: ["HF","HCl","NH3","H2O"], ans: 1 },
+    { q: "pH formula?", options: ["-logH+","H+","OH-","none"], ans: 0 },
+    { q: "Base produces?", options: ["H+","OH-","CO2","O2"], ans: 1 },
+    { q: "Buffer role?", options: ["Speed","Color","pH stability","Heat"], ans: 2 }
+  ];
+
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(Array(5).fill(false));
+
+  const click = (i,j) => {
+    if(!done[i]){
+      const copy=[...done]; copy[i]=true; setDone(copy);
+      if(j===questions[i].ans) setScore(score+1);
+    }
+  }
+
+  return (
+    <Card className="shadow-xl">
+      <CardContent>
+        <h2 className="text-2xl font-semibold">Quiz (Quick Practice)</h2>
+        {questions.map((q,i)=>(
+          <div key={i} className="mb-3">
+            <p>{q.q}</p>
+            {q.options.map((o,j)=>(
+              <Button key={j} onClick={()=>click(i,j)} className="m-1">{o}</Button>
+            ))}
+          </div>
+        ))}
+        <p className="mt-2">Score: {score}/5</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function FRQ() {
+  return (
+    <Card className="shadow-xl">
+      <CardContent>
+        <h2 className="text-xl font-semibold">FRQs</h2>
+        <p><b>Long:</b> Explain buffer resisting pH changes.</p>
+        <p><b>Short:</b> Find pH of 0.001 M NaOH.</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function Answers() {
+  return (
+    <Card className="shadow-xl">
+      <CardContent>
+        <h2 className="text-xl font-semibold">Answers</h2>
+        <p>Quiz answers: 1-A,2-B,3-A,4-B,5-C</p>
+        <p>Short FRQ: pH = 11</p>
+      </CardContent>
+    </Card>
+  );
+}
